@@ -1,0 +1,7 @@
+.venv/
+data_store/
+.cache/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+.pytest_cache/

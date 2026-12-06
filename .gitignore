@@ -1,0 +1,14 @@
+/local-data/
+data_store/
+.venv*/
+.cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+node_modules/
+dist/
+*.tsbuildinfo

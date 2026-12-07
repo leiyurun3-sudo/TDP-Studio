@@ -17,6 +17,8 @@ from pydantic import (
     model_validator,
 )
 
+from .spatial import MAX_OBSERVATIONS, complete_spatial_schema
+
 Text = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
 ]
@@ -139,6 +141,7 @@ ATOMIC_WIDGETS = {
     "text",
     "keyframe_timestamp",
     "temporal_segment",
+    "spatial_observations",
 }
 
 
@@ -147,8 +150,8 @@ def widget(prop: dict) -> str:
     if kind == "string":
         return "single_choice" if "enum" in prop else "text"
     if kind == "array":
-        if prop.get("x-widget") == "event_group":
-            return "event_group"
+        if prop.get("x-widget") in {"event_group", "spatial_observations"}:
+            return prop["x-widget"]
         return "multi_choice"
     if kind in {"number", "integer"}:
         return "number"
@@ -208,6 +211,15 @@ def _check_field(key: str, prop: dict, allow_group: bool = True) -> None:
     kind = widget(prop)
     if prop.get("x-widget", kind) != kind:
         raise ValueError("Field type differs from its widget")
+    if kind == "spatial_observations":
+        if not allow_group:
+            raise ValueError(
+                "Spatial observations require a top-level annotation field"
+            )
+        _keys(prop, {"x-widget", "items", "minItems", "maxItems"})
+        _bounds(prop, "minItems", "maxItems", MAX_OBSERVATIONS)
+        complete_spatial_schema(prop)
+        return
     if kind == "event_group":
         if not allow_group:
             raise ValueError("Nested event groups are not supported")

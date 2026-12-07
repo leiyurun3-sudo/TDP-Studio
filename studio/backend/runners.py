@@ -72,6 +72,11 @@ def _mock_object(
             answer[key] = "模拟结果".ljust(spec.get("minLength", 0), "·")[
                 : spec.get("maxLength", 20000)
             ]
+        elif kind == "spatial_observations":
+            if not spec.get("minItems", 0):
+                answer[key] = []
+            elif key in required:
+                raise ValueError("此定义要求画面观测，请手工绘制或接入视觉算法")
         elif kind == "event_group":
             item_spec = spec["items"]
             count = max(spec.get("minItems", 0), min(spec.get("maxItems", 1), 1))

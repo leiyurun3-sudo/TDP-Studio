@@ -1,0 +1,29 @@
+.spatial-records, .spatial-records ol, .spatial-editor {display:flex; flex-direction:column; gap:6px; min-width:0}
+.spatial-records ol {list-style:none; margin:0; padding:0; max-height:190px; overflow:auto}
+.spatial-records li {display:flex; gap:3px; align-items:stretch}
+.spatial-records li>button:first-child {display:block; flex:1; height:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:left}
+.spatial-records li small {display:block}
+.spatial-editor {padding:9px; overflow:auto}
+.spatial-toolbar, .spatial-actions {display:flex; align-items:center; flex-wrap:wrap; gap:6px}
+.spatial-toolbar label {display:flex; align-items:center; gap:4px; color:var(--text-secondary)}
+.spatial-toolbar input[type=number] {width:80px}
+.spatial-toolbar input:not([type=number]) {width:110px}
+.spatial-stage {position:relative; width:100%; height:min(57vh,550px); min-height:120px; background:#111217}
+.spatial-stage video, .spatial-stage svg {position:absolute; inset:0; width:100%; height:100%; object-fit:contain; touch-action:none}
+.spatial-stage circle, .spatial-stage polyline, .spatial-stage polygon, .spatial-stage rect {vector-effect:non-scaling-stroke; stroke-width:2; fill:transparent}
+.spatial-active {stroke:#9bff65}
+.spatial-other {stroke:#48cfff}
+.spatial-trail {stroke:#ffd278;stroke-dasharray:3 4}
+.spatial-trail circle {stroke-dasharray:none}
+.spatial-stage .spatial-active circle {fill:#273c1b}
+.spatial-stage .spatial-other circle {fill:#114459}
+.spatial-state {position:absolute; left:5px; bottom:5px; background:#1d212d; color:white; padding:4px 8px; display:flex; gap:5px; align-items:center}
+.spatial-actions small {flex:1}
+.monitor-layer-selector {display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px;font-size:12px}
+.monitor-layer-selector select {height:24px;max-width:195px;padding:0 4px}
+.monitor-geometry {position:absolute;left:50%;top:50%;pointer-events:none}
+.monitor-shape {stroke:#a1ff72}
+.monitor-shape[data-kind=box] {stroke:#67dcff}
+.monitor-shape circle,.monitor-shape rect,.monitor-shape polygon,.monitor-shape polyline {fill:transparent;stroke-width:2;vector-effect:non-scaling-stroke}
+.monitor-shape text {fill:#fff;stroke:#12151b;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.monitor-shape.occluded :is(circle,rect,polygon,polyline) {stroke-dasharray:5 4}

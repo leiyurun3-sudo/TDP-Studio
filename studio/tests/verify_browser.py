@@ -293,7 +293,7 @@ def run_cases(page, base, directory):
     human = next(a for a in w["annotators"] if a["type"] == "human")
     ai = next(a for a in w["annotators"] if a["type"] == "ai")
     page.goto(base)
-    expect(page.locator("body")).to_have_css("background-color", "rgb(246, 247, 249)")
+    expect(page.locator("body")).to_have_css("background-color", "rgb(27, 29, 36)")
     page.get_by_test_id("dataset-select").select_option(ds_a["id"])
     page.get_by_test_id("sample-select").select_option(samp_a["id"])
     before = [
@@ -488,6 +488,9 @@ def main():
                         from verify_management import check_management
 
                         report["management"] = check_management(page, base, directory)
+                        from verify_spatial import check_spatial
+
+                        report["spatial_annotation"] = check_spatial(page, base)
                         assert not errors, errors
                         report["browser_errors"] = errors
                         (directory / "report.json").write_text(

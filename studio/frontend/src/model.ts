@@ -98,9 +98,17 @@ export type Annotator = { id: string; type: 'human' | 'ai'; name: string }
 export type Runner = { id: string; name: string; configured?: boolean; url?: string }
 export type Keyframe = { slot: string; frame: number }
 export type Segment = { slot: string; start_frame: number; end_frame: number }
+export type Point2D = [number, number]
+export type SpatialObservation = Keyframe & {
+  kind: 'point' | 'box' | 'polyline' | 'polygon'
+  track_id: string
+  label: string
+  visibility: 'visible' | 'occluded'
+  points: Point2D[]
+}
 export type AtomicAnswerValue = string | number | string[] | Keyframe | Segment
 export type GroupItem = Record<string, AtomicAnswerValue>
-export type AnswerValue = AtomicAnswerValue | GroupItem[]
+export type AnswerValue = AtomicAnswerValue | GroupItem[] | SpatialObservation[]
 export type Answer = Record<string, AnswerValue>
 export type Result = {
   id: string
@@ -305,7 +313,10 @@ export function displayFrame(track: Track, sampleTime: number) {
 }
 
 export async function response(path: string, init?: RequestInit) {
-  const res = await fetch('/api/' + path, init)
+  const res = await fetch('/api/' + path, init).catch((err: unknown) => {
+    if (err instanceof TypeError) throw new Error('无法连接本机服务。请确认 TDP Studio 正在运行，然后重试。')
+    throw err
+  })
   if (!res.ok) {
     const error = await res.json().catch(() => ({}))
     const details = Array.isArray(error.detail)

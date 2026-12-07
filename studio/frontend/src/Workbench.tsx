@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Link, PanelRight, PencilLine, SlidersHorizontal } from 'lucide-react'
 import { Inspector, temporal } from './Inspector'
+import { spatialList } from './SpatialControl'
 import { Monitor } from './Player'
 import { Timeline, type Mark } from './Timeline'
 import { clamp, frameLabel, lastInstant, usePlayback, useShortcuts } from './usePlayback'
@@ -66,13 +67,14 @@ export function Workbench(props: Props) {
     run,
     busy,
   } = props
-  const [columns, setColumns] = useState(sample.channels.length > 2 ? 'grid' : 'focus')
+  const [columns, setColumns] = useState(sample.channels.length > 3 ? 'grid' : 'focus')
   const [hideInspector, setHideInspector] = useState(false)
   const [primary, setPrimary] = useState(sample.channels[0].slot)
   const [channels, setChannels] = useState(sample.channels)
   const [pins, setPins] = useState(savedPins(sample.channels))
   const [needsApply, setNeedsApply] = useState(false)
   const [draft, setDraft] = useState<Answer>({})
+  const [layerSource, setLayerSource] = useState<'saved' | 'draft' | 'off'>('saved')
   const [newName, setNewName] = useState(sample.name + ' · 调校')
   const [manualLink, setManualLink] = useState('')
   const [history, setHistory] = useState(() => {
@@ -92,6 +94,11 @@ export function Workbench(props: Props) {
     [results, definition],
   )
   const authors = useMemo(() => new Map(ws.annotators.map((a) => [a.id, a])), [ws.annotators])
+  const layerResult = task.find(result => isActiveCompleted(result, voided))
+  const spatialFields = useMemo(() => Object.entries(definition?.schema.properties ?? {})
+    .filter(([, field]) => field['x-widget'] === 'spatial_observations').map(([key]) => key), [definition])
+  const layerAnswer = layerSource === 'saved' ? layerResult?.answer : layerSource === 'draft' ? draft : undefined
+  const layerRows = useMemo(() => spatialFields.flatMap(key => spatialList(layerAnswer?.[key])), [spatialFields, layerAnswer])
   const marks = useMemo(() => {
     if (align)
       return Object.entries(pins).map(([slot, frame]) => ({
@@ -112,6 +119,11 @@ export function Workbench(props: Props) {
             label: label + ' · ' + title,
             value: v,
           })
+        } else if (prop?.['x-widget'] === 'spatial_observations') {
+          for (const o of spatialList(v)) {
+            list.push({id: [id,k,o.slot,o.frame,o.track_id].join('/'), label: o.label + ' · ' + o.track_id,
+              source: kind, value: {slot: o.slot, frame: o.frame}})
+          }
         } else if (Array.isArray(v) && prop?.['x-widget'] === 'event_group') {
           const subProps = prop.items?.properties ?? {}
           ;(v as GroupItem[]).forEach((item, idx) => {
@@ -266,6 +278,7 @@ export function Workbench(props: Props) {
       <Monitor
         key={slot}
         track={t}
+        overlay={layerRows}
         p={p}
         align={align}
         selected={pins[slot]}
@@ -404,7 +417,28 @@ export function Workbench(props: Props) {
         />
       )}
       <div className="wb-body">
-        <div className="wb-main">
+        <aside className="source-rail" aria-label="样本与视频源">
+          <section><h3>样本列表 <span>{queue.length}</span></h3>
+            <div className="dock-items">{queue.map((item, i) => <button type="button" disabled={busy} key={item.id}
+              className="dock-item" aria-current={item.id === sample.id ? 'true' : undefined}
+              title={item.name} onClick={() => item.id !== sample.id && openSample(item.id, activeDatasetId, definition?.id)}>
+              <small>{String(i+1).padStart(2,'0')}</small><span>{item.name}</span></button>)}</div>
+          </section>
+          <section><h3>视频源 <span>{tracks.length}</span></h3>
+            <div className="dock-items">{tracks.map(t => <button type="button" disabled={align || busy} key={t.channel.slot}
+              className="dock-item source-entry" aria-pressed={main?.channel.slot === t.channel.slot}
+              onClick={() => view('focus', t.channel.slot)} title={'主监看 · '+t.asset.name}>
+              <span className="source-indicator" /><span>{t.asset.name}<small>{t.channel.slot}</small></span></button>)}</div>
+          </section>
+        </aside>
+        <div className="wb-main"><div className="panel-strip"><span>预览监看</span>
+          {spatialFields.length > 0 && <label className="monitor-layer-selector">暂停帧标注层
+            <select data-testid="monitor-layer-source" aria-label="暂停帧标注层" value={layerSource}
+              onChange={event => setLayerSource(event.target.value as typeof layerSource)}>
+              <option value="saved">{layerResult ? '最近提交 · ' + (authors.get(layerResult.annotator_id)?.name ?? '未知标注员') : '最近提交 · 暂无'}</option>
+              <option value="draft">当前编辑草稿</option><option value="off">隐藏标注</option>
+            </select></label>}
+          <small>{tracks.length} 路视频</small></div>
           <div
             className="wb-cameras"
             style={{ gridTemplateColumns: split || tracks.length === 1 ? '1fr' : undefined }}

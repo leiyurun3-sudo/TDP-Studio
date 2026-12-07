@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Ban, Cpu, Crosshair, Plus, Save, SkipForward, Sparkles, Trash2, X } from 'lucide-react'
 import { Dialog } from './ManagementDialog'
+import { SpatialControl } from './SpatialControl'
 import {
   displayFrame,
   equalAnswers,
@@ -122,6 +123,7 @@ export function jump(p: Playback, value: Keyframe | Segment) {
 }
 
 function AnswerItem({ value, p, field }: { value?: AnswerValue; p: Playback; field?: SchemaField }) {
+  if (field?.['x-widget'] === 'spatial_observations') return <SpatialControl name="history" value={value} p={p} />
   if (field?.['x-widget'] === 'event_group' && isGroupArray(value)) {
     const subProps = field.items?.properties ?? {}
     if (!value.length) return <span className="muted">0 组</span>
@@ -266,7 +268,7 @@ function TemporalControl({
     }
   }
   useShortcuts((e) => {
-    if (e.key.toLowerCase() !== 'm' || !active) return false
+    if (e.key.toLowerCase() !== 'm' || !active || field['x-widget'] !== 'keyframe_timestamp') return false
     capture('frame')
     return true
   })
@@ -686,7 +688,12 @@ export function Inspector(props: Props) {
   }
   const base = { sample_id: sample.id, definition_id: definition.id, expected_revision: sample.revision }
   const ready =
-    !!humanId && !busy && (definition.schema.required ?? []).every((key) => Object.hasOwn(draft, key))
+    !!humanId && !busy && (definition.schema.required ?? []).every((key) => Object.hasOwn(draft, key)) &&
+    entries.every(([key, spec]) => {
+      const rows = draft[key]
+      return spec['x-widget'] !== 'spatial_observations' || rows === undefined ||
+        (Array.isArray(rows) && rows.length >= (spec.minItems ?? 0) && rows.length <= (spec.maxItems ?? 512))
+    })
   async function save() {
     if (!ready) return
     if (
@@ -840,7 +847,9 @@ export function Inspector(props: Props) {
                     )}
                   </div>
                   {spec.description && <small>{spec.description}</small>}
-                  {spec['x-widget'] === 'event_group' ? (
+                  {spec['x-widget'] === 'spatial_observations' ? (
+                    <SpatialControl {...c} p={p} limit={spec.maxItems} minimum={spec.minItems} />
+                  ) : spec['x-widget'] === 'event_group' ? (
                     <GroupControl {...c} p={p} />
                   ) : spec.type === 'object' ? (
                     <TemporalControl {...c} p={p} active={capture === name} />

@@ -132,7 +132,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: white;
+  background: var(--bg-surface);
   padding: 12px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -299,7 +299,7 @@
   flex-direction: column;
   width: min(540px, 100%);
   max-height: 94dvh;
-  background: white;
+  background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -449,7 +449,7 @@
 .clip-stage [role='status'] {
   position: absolute;
   top: 45%;
-  background: white;
+  background: var(--bg-surface);
   border-radius: var(--radius-md);
   padding: 6px 10px;
 }
@@ -576,7 +576,7 @@
   content: '';
   height: 80%;
   width: 1px;
-  background: white;
+  background: var(--bg-surface);
 }
 .clip-rail .clip-grip.in {
   transform: translateX(-100%);

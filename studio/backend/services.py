@@ -30,6 +30,7 @@ from .domain import (
 from .exports import ExportView, named_records
 from .repository import BaseRepository
 from .runners import AlgorithmRunner, webhook_url
+from .spatial import validate_observations
 
 
 class Conflict(Exception):
@@ -50,6 +51,9 @@ def _validate_atomic_values(
             raise ValueError(f"Number too large in {label}")
         if kind == "text" and len(value) > 20000:
             raise ValueError(f"Text too long in {label}")
+        if kind == "spatial_observations":
+            validate_observations(value, ranges)
+            continue
         if kind == "event_group":
             if len(value) > 200:
                 raise ValueError(f"Too many events in {label}")

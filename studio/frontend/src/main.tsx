@@ -34,6 +34,7 @@ const pages = [
   { id: 'export', name: '导出与执行器', icon: Download },
 ] as const
 type Page = (typeof pages)[number]['id']
+import './desktop.css'
 
 const shortcuts = [
   ['Space', '播放 / 暂停'],
@@ -99,7 +100,7 @@ function Session(props: ComponentProps<typeof Workbench>) {
 }
 
 function App() {
-  const [page, setPage] = useState<Page>('workbench')
+  const [page, setPage] = useState<Page>(() => pages.find(p => p.id === new URLSearchParams(location.search).get('page'))?.id ?? 'workbench')
   const [ws, setWorkspace] = useState<Workspace>()
   const [runners, setRunners] = useState<Runner[]>([])
   const [busy, setBusy] = useState(false)
@@ -153,7 +154,9 @@ function App() {
   const samples = ws ? datasetSamples(ws, dataset?.id) : []
   const sample = samples.find((s) => s.id === sampleId) ?? samples[0]
   const defs = ws ? datasetDefinitions(ws, dataset?.id) : []
-  const definition = defs.find((d) => d.id === defId) ?? defs[0]
+  const definition = defs.find(d => d.id === defId)
+    ?? defs.find(d => Object.values(d.schema.properties).some(field => field['x-widget'] === 'spatial_observations'))
+    ?? defs[0]
   const seconds = Number(entry.get('t'))
   function clearLocation() {
     if (location.search) history.replaceState(null, '', location.pathname)

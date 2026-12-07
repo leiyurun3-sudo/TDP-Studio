@@ -30,7 +30,7 @@
   gap: 6px;
 }
 .wb-toolbar {
-  background: white;
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border-default);
   min-height: 44px;
   padding: 4px 10px;
@@ -125,7 +125,7 @@
 .wb-monitor,
 .wb-inspector,
 .wb-dock {
-  background: white;
+  background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: 6px;
 }
@@ -288,7 +288,7 @@
   border-radius: 0;
 }
 .wb .wb-tabs button[aria-pressed='true'] {
-  background: white;
+  background: var(--bg-surface);
   border-color: var(--accent);
 }
 .wb-form {
@@ -349,7 +349,7 @@
 }
 .wb-choices button[aria-pressed='true'] kbd {
   color: var(--accent);
-  background: white;
+  background: var(--bg-surface);
 }
 .wb-actions {
   padding: 8px 9px;
@@ -728,7 +728,7 @@
   right: 4px;
   top: 2px;
   pointer-events: none;
-  color: #243b61;
+  color: var(--text-primary);
   font-weight: 500;
 }
 .wb-wave {
@@ -766,7 +766,7 @@
   padding: 0 8px;
   border: 1px solid var(--border-default);
   border-radius: 4px;
-  background: #ffffffeb;
+  background: var(--bg-surface);
   color: var(--text-primary);
   box-shadow: 0 2px 8px #11182714;
   pointer-events: none;

@@ -213,7 +213,7 @@ export function Timeline({ p, marks, align, setOffset }: Props) {
     (x) => x < high,
   )
   return (
-    <section className="wb-dock" ref={root}>
+    <section className="wb-dock" ref={root}><div className="panel-strip"><span>时间轴</span><small>播放控制</small></div>
       <Transport p={p} zoom={zoom} onZoom={magnify} />
       <div className="wb-tracks">
         <div className="wb-legends">

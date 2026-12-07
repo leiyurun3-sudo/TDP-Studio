@@ -1,11 +1,13 @@
 import { useVideoSource } from './useVideoSource'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Crosshair, Expand, Minimize, Volume2, VolumeX } from 'lucide-react'
-import { displayFrame, formatS, type Track } from './model'
+import { displayFrame, formatS, type SpatialObservation, type Track } from './model'
+import { MonitorGeometry } from './MonitorGeometry'
 import { clamp, frameLabel, frameTime, seekMedia, type Playback } from './usePlayback'
 
 type Props = {
   track: Track
+  overlay: SpatialObservation[]
   p: Playback
   align: boolean
   enlarged: boolean
@@ -20,6 +22,7 @@ type Props = {
 
 export function Monitor({
   track,
+  overlay,
   p,
   align,
   selected,
@@ -50,6 +53,8 @@ export function Monitor({
     return () => window.clearTimeout(timer)
   }, [loading])
   const area = useRef<HTMLDivElement>(null)
+  const monitorVideo = useRef<HTMLVideoElement | null>(null)
+  const imageTransform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + zoom + ')'
   const n = p.independent[slot] ?? displayFrame(track, p.time)
   const [typed, setTyped] = useState('')
   const [editing, setEditing] = useState(false)
@@ -126,10 +131,11 @@ export function Monitor({
           data-testid={'video-' + slot}
           src={videoSource}
           ref={(el) => {
+            monitorVideo.current = el
             if (el) p.videos.set(slot, el)
             else p.videos.delete(slot)
           }}
-          style={{ transform: 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + zoom + ')' }}
+          style={{ transform: imageTransform }}
           onLoadedMetadata={(e) =>
             seekMedia(e.currentTarget, track, slot in p.independent ? frameTime(track, n) : p.time)
           }
@@ -142,6 +148,8 @@ export function Monitor({
             notify(slot + ' 无法播放，请检查视频编码或媒体文件', true)
           }}
         />
+        <MonitorGeometry video={monitorVideo} source={videoSource} track={track} frame={n}
+          observations={overlay} paused={!p.direction && !seeking && !failed && !loading} transform={imageTransform} />
         {(failed || showLoading) && <div className="wb-loading">{failed ? '无法解码视频' : '加载画面…'}</div>}
       </div>
       <div className="wb-camera-foot">

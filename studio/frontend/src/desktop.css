@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+  --bg-canvas:#1b1d24; --bg-surface:#272a33; --bg-subtle:#313540; --bg-muted:#404553;
+  --border-default:#414653; --border-strong:#555c6b; --text-primary:#eff1f5;
+  --text-secondary:#d2d6e0; --text-muted:#adb4c2; --accent:#a2bafa; --accent-hover:#375bbe;
+  --accent-soft:#253859; --accent-border:#667eb7; --human:#9cbcff; --human-soft:#263954;
+  --ai:#a4cfb5; --ai-soft:#243e35; --warn:#e5c58b; --warn-soft:#403727;
+  --danger:#ffb2ab; --danger-soft:#492e32; --radius-sm:2px; --radius-md:2px;
+  --font-sans:'Segoe UI','Microsoft YaHei UI',sans-serif;
+}
+body {font-weight:400;scrollbar-color:#545967 #23262e}
+button {font-weight:500}
+button.primary {background:#294999;border-color:#536fba;color:#fff}
+button:not(.bare):not(.primary):not(:disabled):hover {background:#3d4453}
+.topbar {flex-basis:38px;padding:0 9px;background:#202229;border-bottom:1px solid #101116}
+.topbar nav button {border:0; background:transparent;padding:0 12px;font-size:13px}
+.topbar nav button[aria-current] {color:white;background:#34415c;box-shadow:inset 0 -2px #7396f8}
+.brand {font-size:15px;letter-spacing:0;padding-right:11px;margin-right:3px}
+.wb-toolbar {min-height:38px;padding:3px 7px;background:#242731}
+.wb {background:#1a1c22}
+.wb-body {gap:5px}
+.source-rail {display:none}
+.panel-strip,.source-rail h3 {background:#3a3f4b;color:#f2f3f6;display:flex;justify-content:space-between;align-items:center;font-weight:600;line-height:24px;padding:0 8px;flex-shrink:0}
+.panel-strip small,.source-rail h3 span {font-size:11px;font-weight:400;color:#c4cad6}
+.wb-main>.panel-strip {margin-bottom:-5px}
+.wb-image {background:#121318}
+.wb-monitor,.wb-inspector,.wb-dock,.report-counts,.report-panel {border-radius:2px}
+.wb-monitor {padding:0;border-color:#353946}
+.wb-camera-head,.wb-camera-foot {padding-inline:6px;background:#252831}
+.wb-modes button[aria-pressed=true] {background:#29499c;color:#fff;border-color:#5a78c7}
+.report-page {gap:7px;padding:8px}
+.report-panel {padding:10px}
+.report-panel>h2:first-child,.report-panel>.report-line:first-child {margin:-10px -10px 1px;padding:6px 10px;background:#383d49}
+.report-counts>div {padding:8px 12px;gap:1px}
+.report-table td,.report-table th {padding:6px 8px}
+.report-panel,.wb-dock,.wb-inspector {box-shadow:none}
+@media(min-width:1100px){
+  .wb .wb-body {grid-template-columns:clamp(165px,14vw,244px) minmax(0,1fr) clamp(246px,19vw,340px)}
+  .wb.wb-expanded .wb-body {grid-template-columns:clamp(165px,14vw,244px) minmax(0,1fr)}
+  .source-rail {display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0}
+  .source-rail>section {background:var(--bg-surface);border:1px solid var(--border-default);min-height:0;display:flex;flex-direction:column;flex:1}
+  .source-rail>section:first-child {flex:1.35}
+  .dock-items {overflow:auto;padding:3px}
+  button.dock-item {height:auto;min-height:31px;width:100%;border:0;border-radius:2px;justify-content:flex-start;text-align:left;background:transparent;padding:5px;gap:7px}
+  button.dock-item>span:last-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  button.dock-item[aria-current=true],button.dock-item[aria-current=true]:hover {background:#2c4caa;color:white}
+  button.dock-item[aria-current=true] small {color:#d6dff7}
+  .dock-item small {font-size:10px; font-variant-numeric:tabular-nums}
+  .source-entry small {display:block;text-align:left;color:var(--text-muted)}
+  .source-indicator {width:10px;height:8px;border:1px solid var(--text-muted);border-radius:1px;flex:none}
+  .source-entry[aria-pressed=true] .source-indicator {background:#8eaaf4;border-color:#8eaaf4}
+}
+@media(max-width:800px){.topbar nav button {padding:0 6px}.wb-toolbar{flex-wrap:wrap}.report-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}

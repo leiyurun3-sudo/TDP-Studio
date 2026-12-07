@@ -31,6 +31,11 @@ import './reports.css'
 
 type Coverage = {
   definition_id: string
+  spatial_review?: {
+    manual_observations: number; algorithm_observations: number; paired_answers: number
+    shared: number; manual_only: number; algorithm_only: number; attribute_mismatches: number
+    point_pairs: number; mean_point_error_px: number | null; box_pairs: number; mean_box_iou: number | null
+  } | null
   samples: number
   human_samples: number
   ai_samples: number
@@ -96,6 +101,7 @@ export function Reports({ ws, openSample }: Pick<ManagementProps, 'ws' | 'openSa
   const [datasetFilter, setDatasetFilter] = useState('')
   const [stats, setStats] = useState<Stats>()
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [selected, setSelected] = useState('')
   const activeDataset = ws.datasets.some((d) => d.id === datasetFilter) ? datasetFilter : ''
   useEffect(() => {
@@ -108,8 +114,9 @@ export function Reports({ ws, openSample }: Pick<ManagementProps, 'ws' | 'openSa
         if (!ctl.signal.aborted) setError(e.message)
       })
     return () => ctl.abort()
-  }, [ws, activeDataset])
-  if (error || !stats) return <p className="shell-empty">{error || '正在计算覆盖率…'}</p>
+  }, [ws, activeDataset, attempt])
+  if (error) return <section className="shell-empty" role="alert"><p>{error}</p><button onClick={() => setAttempt(n => n + 1)}>重新加载统计</button></section>
+  if (!stats) return <p className="shell-empty">正在计算覆盖率…</p>
   const distributions = stats.definitions.filter((d) => Object.keys(d.label_counts).length)
   const dist = distributions.find((d) => d.definition_id === selected) ?? distributions[0]
   const task = ws.definitions.find((d) => d.id === dist?.definition_id)
@@ -252,6 +259,27 @@ export function Reports({ ws, openSample }: Pick<ManagementProps, 'ws' | 'openSa
           </table>
         </div>
       </section>
+      {stats.definitions.some(d => d.spatial_review) && (
+        <section className="report-panel" aria-label="空间标注质检">
+          <h2>空间标注质检</h2>
+          <p className="muted">按同一样本、字段、机位、原片帧和对象编号配对。位置误差按原片像素计算，框重叠率按面积计算。两项均只计入类别与可见性一致的可见对象。</p>
+          <div className="report-table"><table><thead><tr>
+            {['任务','人工 / 算法观测','配对答案','同帧同对象','仅人工 / 仅算法¹','属性分歧','点平均距离','框平均 IoU'].map(h => <th key={h}>{h}</th>)}
+          </tr></thead><tbody>{stats.definitions.map(d => {
+            const r = d.spatial_review
+            if (!r) return null
+            return <tr key={d.definition_id}>
+              <td>{ws.definitions.find(v => v.id === d.definition_id)?.name}</td>
+              <td>{r.manual_observations} / {r.algorithm_observations}</td>
+              <td>{r.paired_answers}</td><td>{r.shared}</td><td>{r.manual_only} / {r.algorithm_only}</td>
+              <td>{r.attribute_mismatches}</td>
+              <td>{r.mean_point_error_px == null ? '—' : r.mean_point_error_px.toFixed(2) + ' px'} <small>{r.point_pairs} 对</small></td>
+              <td>{percent(r.mean_box_iou)} <small>{r.box_pairs} 对</small></td>
+            </tr>
+          })}</tbody></table></div>
+          <small className="muted">¹ 仅统计双方均填写了该字段的答案。相同对象编号须由标注规范约定。</small>
+        </section>
+      )}
       <div className="report-grid">
         <section className="report-panel">
           <div className="report-line">
@@ -584,6 +612,7 @@ function ExportForm({ ws, dataset, notify, selectDataset, run, busy }: ExportPro
   const [csvTable, setCsvTable] = useState(true)
   const [result, setResult] = useState<Preview>()
   const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [deliveryModal, setDeliveryModal] = useState(false)
   const [deliveryName, setDeliveryName] = useState('')
   const [deliveryNote, setDeliveryNote] = useState('')
@@ -620,9 +649,9 @@ function ExportForm({ ws, dataset, notify, selectDataset, run, busy }: ExportPro
         })
     else setResult(undefined)
     return () => ctl.abort()
-  }, [query, ws, format, dataset])
+  }, [query, ws, format, dataset, attempt])
   const stale = result?.query !== query
-  const data = result?.query === query ? result : undefined
+  const data = !error && result?.query === query ? result : undefined
   const shown = data ?? result
   const limit = 14000
   const preview = useMemo(() => {
@@ -808,7 +837,7 @@ function ExportForm({ ws, dataset, notify, selectDataset, run, busy }: ExportPro
         </div>
         {error ? (
           <p className="runner-error" role="alert">
-            {error}
+            {error} <button onClick={() => setAttempt(n => n + 1)}>重试导出预览</button>
           </p>
         ) : shown ? (
           <>

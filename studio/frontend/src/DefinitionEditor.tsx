@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ValueControl } from './Inspector'
 import { Dialog } from './ManagementDialog'
+import { annotationTemplates, type TemplateKey } from './annotationTemplates'
 import {
   datasetSamples,
   post,
@@ -22,6 +23,7 @@ const atomicWidgets = {
 }
 const widgets = {
   ...atomicWidgets,
+  spatial_observations: '画面几何观测',
   event_group: '重复事件组',
 }
 const constraintKinds: Record<FieldConstraint['kind'], string> = {
@@ -138,6 +140,13 @@ function fieldSchema(draft: Draft): SchemaField {
       }
     case 'text':
       return { ...common, type: 'string', maxLength: source?.maxLength ?? 2000 }
+    case 'spatial_observations':
+      return {
+        ...common,
+        type: 'array',
+        minItems: draft.required ? Math.max(1, source?.minItems ?? 1) : 0,
+        maxItems: source?.maxItems ?? 512,
+      }
     case 'event_group': {
       const included = draft.subfields.filter((s) => s.key.trim())
       return {
@@ -196,6 +205,9 @@ function problem(draft: Draft, spec: SchemaField): string | undefined {
 
 function Preview({ field, name, slots }: { field: SchemaField; name: string; slots: string[] }) {
   const [value, setValue] = useState<AnswerValue>()
+  if (field['x-widget'] === 'spatial_observations') {
+    return <small className="muted">在样本画面上标点、框、折线或多边形。每条观测包含通道、原片帧号、对象 ID 和可见性。</small>
+  }
   if (field['x-widget'] === 'event_group') {
     const subProps = field.items?.properties ?? {}
     return (
@@ -251,6 +263,7 @@ export function DefinitionEditor({
   const [guidelines, setGuidelines] = useState(source?.guidelines ?? '')
   const [answerContract, setAnswerContract] = useState(source?.answer_contract ?? '')
   const [constraints, setConstraints] = useState<FieldConstraint[]>(source?.constraints ?? [])
+  const [templateKey, setTemplateKey] = useState<TemplateKey>('tennis')
   const [rows, setRows] = useState<Draft[]>(() =>
     source
       ? Object.entries(source.schema.properties).map(([key, field]) =>
@@ -258,6 +271,19 @@ export function DefinitionEditor({
         )
       : [blank()],
   )
+  const canLoadTemplate = !source && !name && !inputContract && !guidelines && !answerContract &&
+    rows.length === 1 && !rows[0].key && !rows[0].title && rows[0].kind === 'single_choice' &&
+    !rows[0].choices && !constraints.length
+  function loadTemplate() {
+    const preset = annotationTemplates[templateKey].preset
+    setName(preset.name)
+    setInputContract(preset.input_contract)
+    setGuidelines(preset.guidelines)
+    setAnswerContract(preset.answer_contract)
+    setRows(Object.entries(preset.schema.properties).map(([key, field]) =>
+      draftFor(key, field, preset.schema.required.includes(key)),
+    ))
+  }
   function edit(index: number, patch: Partial<Draft>) {
     setRows(
       rows.map((row, i) => {
@@ -349,6 +375,16 @@ export function DefinitionEditor({
             void save()
           }}
         >
+          {canLoadTemplate && (
+            <div className="manage-tools">
+              <select aria-label="任务模板" value={templateKey} onChange={(e) => setTemplateKey(e.target.value as TemplateKey)}>
+                {Object.entries(annotationTemplates).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
+              </select>
+              <button type="button" onClick={loadTemplate} data-testid={templateKey + '-annotation-template'}>
+                使用{annotationTemplates[templateKey].label}模板
+              </button>
+            </div>
+          )}
           <div className="manage-pair">
             <label>
               定义名称

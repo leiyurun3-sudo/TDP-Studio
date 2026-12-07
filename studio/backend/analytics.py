@@ -9,6 +9,7 @@ from .domain import (
     voided_result_ids,
     widget,
 )
+from .spatial_review import SpatialReview
 
 
 def _segment_iou(a, b, clock: VideoClock) -> float:
@@ -124,6 +125,10 @@ def summary(
             "voided_targets": voided_count,
         }
 
+        geometry_keys = [
+            key for key, kind in fields.items() if kind == "spatial_observations"
+        ]
+        spatial = SpatialReview() if geometry_keys else None
         paired = matches = frames = df = dt = 0
         seg_pairs = 0
         iou_sum = 0.0
@@ -131,6 +136,15 @@ def summary(
         for sample in def_samples:
             human = latest["human"].get(sample.id)
             ai = latest["ai"].get(sample.id)
+            if spatial is not None:
+                dimensions = {}
+                for channel in sample.channels:
+                    asset = assets[clips[channel.clip_id].asset_id]
+                    dimensions[channel.slot] = (asset.width, asset.height)
+                for key in geometry_keys:
+                    spatial.observe(
+                        (human or {}).get(key), (ai or {}).get(key), dimensions
+                    )
             if human is None and sample.id not in skipped_samples and pending is None:
                 pending = sample.id
             if human is None or ai is None:
@@ -167,6 +181,7 @@ def summary(
                 "segment_pairs": seg_pairs,
                 "mean_iou": iou_sum / seg_pairs if seg_pairs else None,
                 "label_counts": labels,
+                **({"spatial_review": spatial.report()} if spatial else {}),
                 "first_pending_sample_id": pending,
             }
         )

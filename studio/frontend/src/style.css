@@ -182,7 +182,7 @@ kbd {
   gap: 4px;
   padding: 0 14px;
   flex: 0 0 48px;
-  background: white;
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border-strong);
 }
 .brand {
@@ -249,7 +249,7 @@ kbd {
   border: 1px solid var(--accent-border);
   border-radius: 6px;
   box-shadow: 0 6px 20px #1118271a;
-  background: white;
+  background: var(--bg-surface);
   color: var(--accent);
   display: flex;
   align-items: center;
@@ -267,7 +267,7 @@ kbd {
 .key-help {
   width: min(420px, 94vw);
   padding: 14px;
-  background: white;
+  background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: 6px;
   color: inherit;

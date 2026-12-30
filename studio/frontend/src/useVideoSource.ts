@@ -54,14 +54,16 @@ export function useVideoSource({ media_url: key, size_bytes: bytes }: Asset) {
     return () => {
       mounted = false
       active.users--
-      queueMicrotask(() => {
+      // Chromium can finish an old media task after React detaches the element.
+      // Keep its object URL valid across the handoff and rapid remounts.
+      window.setTimeout(() => {
         if (active.users || pool.get(key) !== active) return
         pool.delete(key)
         active.abort.abort()
         active.ready.then((url) => {
           if (url !== key) URL.revokeObjectURL(url)
         })
-      })
+      }, 1500)
     }
   }, [key, bytes])
   return source?.key === key ? source.url : undefined

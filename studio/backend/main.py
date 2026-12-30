@@ -258,6 +258,9 @@ def create_app(store: Path | None = None) -> FastAPI:
         view = platform.export_delivery(delivery_id, include_clock)
         return _format_export(view, format)
 
+    from .sensor_routes import sensor_router
+
+    app.include_router(sensor_router(platform))
     return app
 
 

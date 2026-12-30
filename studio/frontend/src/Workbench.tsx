@@ -1,3 +1,5 @@
+import { FrameEvidence } from './SensorStudio'
+import { displayFrame as sensorFrameAt } from './model'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Link, PanelRight, PencilLine, SlidersHorizontal } from 'lucide-react'
 import { Inspector, temporal } from './Inspector'
@@ -407,6 +409,7 @@ export function Workbench(props: Props) {
           <span>复制定位链接</span>
         </button>
       </div>
+      {sample.id.startsWith("sensor-") && main && <FrameEvidence runId={sample.id.slice(7)} frame={sensorFrameAt(main, p.time)} />}
       {manualLink && (
         <input
           readOnly

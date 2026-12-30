@@ -51,3 +51,15 @@ button:not(.bare):not(.primary):not(:disabled):hover {background:#3d4453}
   .source-entry[aria-pressed=true] .source-indicator {background:#8eaaf4;border-color:#8eaaf4}
 }
 @media(max-width:800px){.topbar nav button {padding:0 6px}.wb-toolbar{flex-wrap:wrap}.report-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media (max-width:1100px) {
+  .topbar nav {min-width:0;overflow-x:auto}
+  .topbar nav button {padding-inline:7px;flex-shrink:0}
+  .topbar .store-name {display:none}
+  .topbar .bare {flex-shrink:0}
+}
+@media (max-width:620px) {
+  .topbar {gap:3px}
+  .topbar nav {flex:1}
+  .topbar .spacer {display:none}
+}

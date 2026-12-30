@@ -15,6 +15,8 @@ import {
 import './style.css'
 import { Datasets, Media } from './Library'
 import { Workbench } from './Workbench'
+import { SensorStudio } from './SensorStudio'
+import { ScanLine } from 'lucide-react'
 import { Exporter, Reports } from './Reports'
 import {
   api,
@@ -29,6 +31,7 @@ import {
 const pages = [
   { id: 'datasets', name: '数据集与样本', icon: Layers },
   { id: 'workbench', name: '对齐与标注', icon: PanelsTopLeft },
+  { id: 'sensors', name: '多模态数据台', icon: ScanLine },
   { id: 'media', name: '素材与切片', icon: Clapperboard },
   { id: 'stats', name: '评估与统计', icon: BarChart3 },
   { id: 'export', name: '导出与执行器', icon: Download },
@@ -277,6 +280,7 @@ function App() {
               </button>
             </section>
           ))}
+        {ws && page === 'sensors' && <SensorStudio />}
         {ws && page === 'media' && <Media ws={ws} {...actions} />}
         {ws && page === 'datasets' && <Datasets ws={ws} {...actions} />}
         {ws && page === 'stats' && <Reports ws={ws} openSample={openSample} />}

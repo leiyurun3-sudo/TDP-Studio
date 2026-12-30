@@ -2,6 +2,14 @@
 
 [MIT 授权](LICENSE)覆盖 Studio 原创代码和相应文档。第三方软件、二进制组件、采集视频、数据集及标注保留各自的许可和权利归属。
 
+## 多模态处理模块
+
+[EmbodiedSense](https://github.com/leiyurun3-sudo/EmbodiedSense) 的本地文件适配、相机几何、点云和便携观测包代码位于 `embodiedsense/`，来自作者标为 0.5.0 的 MIT 工作树。[版权声明与完整许可](embodiedsense/LICENSE)随源码保留。Studio 调用其中的处理接口，提供复核视频、筛选记录、保留帧与标注样本的对应关系。
+
+RGB-D 图像处理使用 OpenCV，LeRobot 分片读取使用 PyArrow，相机配置读取使用 PyYAML。上述库由 Python 包管理器安装；OpenCV 和 Apache Arrow 的主体代码使用 Apache-2.0，PyYAML 使用 MIT。所安装 wheel 附带的第三方声明仍分别适用。参考 [OpenCV 许可](https://github.com/opencv/opencv/blob/4.x/LICENSE)、[Arrow 许可](https://github.com/apache/arrow/blob/main/LICENSE.txt)及 [PyYAML 许可](https://github.com/yaml/pyyaml/blob/main/LICENSE)。
+
+检验台场景、相机轨迹、时钟表、深度图和源于同一场景的参考扫描均由本项目的 `sensor_demo.py` 生成。README 中的预览截取自这个合成采集。TUM、ADVIO、LeRobot 与 KITTI 等名称用于说明可读格式或列举上游来源，用户自行提供的采集按各自条款使用。
+
 ## 浏览器端
 
 根据 [npm 锁文件](studio/frontend/package-lock.json)和安装包内的许可文件核对。多轨时间轴、可视化切片和帧标记由 Studio 实现。

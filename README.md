@@ -1,29 +1,31 @@
 # TDP Studio
 
-本地运行的多机位视频对齐与标注工作台。把同一事件在不同镜头中的画面选为锚点，按原片逐帧时间戳同步回放。可以在统一时间轴上记录动作、比较人工与算法答案，并导出训练或复核所需的数据。
+TDP Studio 是一款在本机浏览器运行的采集数据工作台。拍摄同一个动作时，视频、深度图、惯性传感器往往按不同频率记录。工作台保留各自的源时钟，将候选观测排在同一时间轴上，供操作者查看画面、核对测量、选择样本并提交标注。
 
-![模拟双机位对齐与标注工作台](studio/docs/dual-view.png)
+![多模态工作台，中央显示程序生成的检验台画面和深度时间差曲线，左右两侧分别为筛选参数和原始记录](studio/docs/multimodal-workbench.png)
 
-## 快速启动
+## 运行
 
-Windows 需要 Python 3.11+、Node.js 22+ 和 npm。在 PowerShell 中运行下面的命令。
+Windows 上安装 Python 3.11 或 3.12、Node.js 22 和 npm。在仓库根目录运行下面的命令。
 
-```powershell
-git clone https://github.com/leiyurun3-sudo/TDP-Studio.git
-cd TDP-Studio
-./start-studio.ps1 -Setup -Demo -Store ./local-data/demo
-```
+~~~powershell
+./start-studio.ps1 -Setup -Demo
+~~~
 
-打开 <http://127.0.0.1:9355/>。演示视频和模拟任务在本机生成。下次启动运行 `./start-studio.ps1 -Store ./local-data/demo`。
+打开 [多模态数据台](http://127.0.0.1:9355/?page=sensors)。首次设置会安装依赖、构建前端，并在本机生成示例。后续运行 `./start-studio.ps1` 即可读取上次的工作区。也可以从空工作区启动，首次命令只传 `-Setup`。其他系统的命令见[运行与数据格式说明](studio/docs/multimodal.md)。
 
-## 从原片到标注
+## 复核一段采集
 
-1. 导入 MP4、MOV 或 WebM，选择整段视图或创建逻辑切片。原始视频和逐帧时钟分开存储。
-2. 将多个切片组装成样本，通过事件锚点、轨道拖动或偏移微调同步视角。
-3. 在原片上标记球心、球员框、折线和场区，跨帧复用对象 ID，并记录分类、关键帧、区间或重复事件。支持跨字段验证、HTTP 算法预标注、跳过和追加作废记录。
-4. 跨数据集共享样本，冻结成员名单。按数据集检查覆盖率、分类一致率、关键帧误差和时间区间重叠率。
-5. 将同源素材分到同组，按策略选取结果。保存交付清单，重放 JSON、JSONL 或 CSV 并查看后续作废提示。
+左侧选择「检验台横移」。这是一段程序生成的 RGB-D 与加速度采集，画面、深度和相机位移使用同一套几何模型。点选曲线或表格中的原始帧，切换 RGB、深度图和彩色点云；右侧会显示相机时刻、对应测量行号及有符号时间差。
 
-[真实网球案例](studio/docs/tennis-matches.zh-CN.md) · [空间标注流程](studio/docs/annotation-workflows.zh-CN.md) · [操作指南](studio/README.md) · [数据模型和算法接口](studio/DESIGN.md) · [测试记录与复验命令](studio/VERIFICATION.md) · [贡献指南](CONTRIBUTING.md)
+生成器特意延迟了两张深度图，并遮掉另一张的大部分深度。使用预设容差时，这三帧会出现在排除记录中。可以改变时间容差、有效深度比例或手工排除帧，再运行一次，比较同一段采集的两个批次。
 
-项目原创代码采用 [MIT 许可](LICENSE)。外部依赖及素材按其各自许可使用，详见[第三方许可](THIRD_PARTY_LICENSES.md)。
+选中保留帧，点「打开视频标注」，即可在原有标注台上标出位置、轮廓或轨迹，填写复核记录。回到数据台后下载 ZIP。每个保留帧都能通过 `observation_id` 对应到原始图像、传感器行、数值数组与复核视频帧；包内同时保留排除原因和下载时的有效标注。
+
+## 接入自己的素材
+
+多机位视频可以直接在「素材与切片」导入，以同一可见事件为锚点，在原片的逐帧呈现时间上同步播放。已有的样本管理、标注定义、评估与导出继续使用同一工作区。[视频操作指南](studio/README.md) · [空间标注](studio/docs/annotation-workflows.zh-CN.md)
+
+多模态数据台支持已配准的 TUM 格式 RGB-D、ADVIO 格式视频与惯性流、LeRobot v3 示教轨迹及独立点云。在「采集数据源」旁点加号登记路径与适配格式。米制投影需要相机内参和深度标度；点云裁剪和体素采样使用明确声明的单位及坐标系。跨设备时钟漂移拟合仍是后续工作。[输入约定与导出结构](studio/docs/multimodal.md)
+
+TDP Studio 原创部分使用 [MIT 许可](LICENSE)。随源码提供的 EmbodiedSense 处理模块保留[原作者许可](embodiedsense/LICENSE)。软件依赖、原有工作台与数据源说明见[第三方许可](THIRD_PARTY_LICENSES.md)。
